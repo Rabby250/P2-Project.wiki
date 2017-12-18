@@ -46,3 +46,69 @@ http://forums.pokemonspeedruns.com/viewtopic.php?t=314
 http://tasvideos.org/LuaScripting.html
 
 http://tasvideos.org/EmulatorResources/VBA/LuaScriptingFunctions.html
+
+https://github.com/wwwwwwzx/gsclua
+
+https://github.com/zep715/rbylua
+
+https://github.com/TASVideos/vba-rerecording/releases
+
+http://www.speedfly.cn/9892.html
+
+https://github.com/mailwl/IDA_plugin_3ds
+
+https://books.google.co.jp/books?id=m3NyO6t8nbwC&pg=PA303&lpg=PA303&dq=IDB+reverse+engineering&source=bl&ots=JqjnRReXOo&sig=kYbJS_qAM0lSYCb-GWC1jY_gV-E&hl=zh-TW&sa=X&ved=0ahUKEwjvh8_5wc3XAhWLWbwKHQOhCswQ6AEIVjAG#v=onepage&q=IDB%20reverse%20engineering&f=false
+
+
+
+
+
+
+
+
+
+
+
+
+
+engine/events.asm
+
+CheckTileEvent -> .connections_disabled -> .coord_events_disabled -> .step_count_disabled -> RandomEncounter
+
+CheckWildEncounterCooldown -> 
+
+engine/events_2.asm
+
+RandomEncounter -> CheckWildEncounterCooldown -> CanUseSweetScent -> .bug_contest -> TryWildEncounter
+
+CanUseSweetScent:: ; 97cfd; sets carry flag if yes
+; Check if wild mon encounters were turned off through scripts
+	ld hl, StatusFlags
+	bit 5, [hl]
+	jr nz, .no
+; Proceed if we're running into cave, dungeon or grass tiles
+	ld a, [wPermission]
+	cp CAVE
+	jr z, .ice_check
+	cp DUNGEON
+	jr z, .ice_check
+	callba CheckGrassCollision
+	jr nc, .no
+; No wild encounters on ice tiles
+.ice_check
+	ld a, [PlayerStandingTile]
+	call CheckIceTile
+	jr z, .no
+; Sweet scent allowed
+	scf
+	ret
+; Sweet scent not allowed
+.no
+	and a
+	ret
+; 97d23
+
+
+engine/wildmons.asm
+
+TryWildEncounter
